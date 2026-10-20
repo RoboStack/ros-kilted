@@ -509,7 +509,8 @@ libsndfile1-dev:
 libspnav-dev:
   robostack: [libspnav, xorg-xorgproto]
 libsqlite3-dev:
-  robostack: [sqlite 3.*]
+  # unversioned so that the sqlite pin of conda_build_config.yaml applies
+  robostack: [sqlite]
 libssl-dev:
   robostack: [openssl]
 libsystemd-dev:
@@ -1101,7 +1102,7 @@ spacenavd:
 spdlog:
   robostack: [spdlog, fmt]
 sqlite3:
-  robostack: [sqlite 3.*]
+  robostack: [sqlite]
 sshpass:
   robostack: [sshpass]
 subversion:

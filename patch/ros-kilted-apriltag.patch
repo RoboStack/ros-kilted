@@ -1,12 +1,14 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 9b2935a..8a8f9ea 100644
+index 9b2935a..12d51a6 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -47,7 +47,6 @@ endif()
+@@ -47,7 +47,8 @@ endif()
  
  if(CMAKE_COMPILER_IS_GNUCC OR CMAKE_C_COMPILER_ID MATCHES "Clang")
      add_compile_options(-Wall -Wextra -Werror)
 -    add_compile_options(-Wpedantic)
++    # OpenCV 5 headers (opencv2/photo/ccm.hpp) contain multi-line // comments
++    add_compile_options(-Wno-error=comment)
      if(CMAKE_C_COMPILER_ID MATCHES "Clang")
          add_compile_options(
              -Wno-gnu-zero-variadic-macro-arguments

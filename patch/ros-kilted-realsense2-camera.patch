@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index c30e112..ef88799 100644
+index b6eb588..a306cf0 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -152,9 +152,9 @@ else()
@@ -14,3 +14,28 @@ index c30e112..ef88799 100644
  endif()
  if(NOT realsense2_FOUND)
      message(FATAL_ERROR "\n\n RealSense SDK 2.0 is missing, please install it from https://github.com/realsenseai/librealsense/releases\n\n")
+diff --git a/src/base_realsense_node.cpp b/src/base_realsense_node.cpp
+index d3cf8fc..b8409df 100755
+--- a/src/base_realsense_node.cpp
++++ b/src/base_realsense_node.cpp
+@@ -924,6 +924,12 @@ bool BaseRealSenseNode::tryPublishPurePayloadOccupancy(const rs2::frame& f,
+                                                        const rclcpp::Time& t,
+                                                        bool occ_wanted, bool cert_wanted)
+ {
++#if RS2_API_VERSION < 25900
++    // RoboStack: conda-forge librealsense 2.58 has no occupancy grid origin metadata, so the
++    // pure-payload occupancy path cannot occur; fall through to the legacy path.
++    (void)f; (void)raw_data; (void)raw_size; (void)t; (void)occ_wanted; (void)cert_wanted;
++    return false;
++#else
+     // Pure-payload occupancy (RSDEV-14426: FW >= 7.58.46375 + librealsense#15691). The
+     // wire frame is a bare signed-cell grid with NO header - geometry and signed origin
+     // travel in the UVC metadata ABI instead of a MAP1 sub-header. Cells arrive already
+@@ -1015,6 +1021,7 @@ bool BaseRealSenseNode::tryPublishPurePayloadOccupancy(const rs2::frame& f,
+     if (cert_wanted)
+         _occupancy_certainty_publisher->publish(certainty_msg);
+     return true;
++#endif
+ }
+ 
+ void BaseRealSenseNode::publishOccupancyFrame(rs2::frame f, const rclcpp::Time& t)

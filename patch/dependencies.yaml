@@ -166,7 +166,7 @@ moveit_visual_tools:
 force_torque_sensor_broadcaster:
   add_host: ["typeguard", "jinja2"]
 ros_gz_sim:
-  add_host: ["${{ 'libgl-devel' if linux }}", "${{ 'libopengl-devel' if linux }}", "ros-kilted-gz-sensors-vendor"]
+  add_host: ["${{ 'libgl-devel' if linux }}", "${{ 'libopengl-devel' if linux }}", "ros-kilted-gz-sensors-vendor", "libabseil", "libprotobuf"]
 geometric_shapes:
   add_host: ["libboost-devel", "octomap"]
 ros_image_to_qimage:
@@ -193,46 +193,56 @@ gz_cmake_vendor:
   add_host: ["gz-cmake4"]
   add_run: ["gz-cmake4"]
 gz_common_vendor:
-  add_host: ["gz-common6"]
+  add_host: ["gz-common6", "pybind11-abi"]
   add_run: ["gz-common6"]
 gz_fuel_tools_vendor:
-  add_host: ["gz-fuel-tools10"]
+  # libabseil/libprotobuf in host (as in the other distributions) so the pins pick the
+  # matching conda-forge build and their run_exports apply; the mutex no longer constrains
+  # libprotobuf.
+  add_host: ["gz-fuel-tools10", "libabseil", "libprotobuf", "pybind11-abi"]
   add_run: ["gz-fuel-tools10"]
 gz_sim_vendor:
-  add_host: ["gz-sim9"]
+  add_host: ["gz-sim9", "libabseil", "libprotobuf", "pybind11-abi"]
   add_run: ["gz-sim9"]
 gz_gui_vendor:
-  add_host: ["gz-gui9"]
+  add_host: ["gz-gui9", "libabseil", "libprotobuf", "pybind11-abi"]
   add_run: ["gz-gui9"]
 gz_launch_vendor:
-  add_host: ["gz-launch8"]
+  add_host: ["gz-launch8", "libabseil", "libprotobuf", "pybind11-abi"]
   add_run: ["gz-launch8"]
 gz_math_vendor:
-  add_host: ["gz-math8"]
+  # pybind11-abi in host (all gz vendors): conda-forge has Gazebo Ionic builds for
+  # pybind11-abi 11 and 12; the pin picks the set that matches the pinned libabseil.
+  add_host: ["gz-math8", "pybind11-abi"]
   add_run: ["gz-math8"]
 gz_msgs_vendor:
-  add_host: ["gz-msgs11"]
+  add_host: ["gz-msgs11", "libabseil", "libprotobuf", "pybind11-abi"]
   add_run: ["gz-msgs11"]
 gz_physics_vendor:
-  add_host: ["gz-physics8"]
+  add_host: ["gz-physics8", "pybind11-abi"]
   add_run: ["gz-physics8"]
 gz_plugin_vendor:
-  add_host: ["gz-plugin3"]
+  add_host: ["gz-plugin3", "pybind11-abi"]
   add_run: ["gz-plugin3"]
 gz_rendering_vendor:
-  add_host: ["gz-rendering9", "swig"]
+  add_host: ["gz-rendering9", "swig", "pybind11-abi"]
   add_run: ["gz-rendering9", "swig"]
+  # libogre-dev is only needed to build gz-rendering from source; conda-forge's gz-rendering9
+  # no longer links OGRE 1, so an unpinned ogre resolves to 14.x, which clashes with
+  # gz-gui9 (still built against ogre 1.10) in gz_gui_vendor.
+  remove_host: ["ogre"]
+  remove_run: ["ogre"]
 gz_sensors_vendor:
-  add_host: ["gz-sensors9"]
+  add_host: ["gz-sensors9", "libabseil", "libprotobuf", "pybind11-abi"]
   add_run: ["gz-sensors9"]
 gz_tools_vendor:
   add_host: ["gz-tools2"]
   add_run: ["gz-tools2"]
 gz_transport_vendor:
-  add_host: ["gz-transport14"]
+  add_host: ["gz-transport14", "libabseil", "libprotobuf", "pybind11-abi"]
   add_run: ["gz-transport14"]
 gz_utils_vendor:
-  add_host: ["gz-utils3"]
+  add_host: ["gz-utils3", "pybind11-abi"]
   add_run: ["gz-utils3"]
 sdformat_urdf:
   add_host: ["sdformat15"]
@@ -246,12 +256,15 @@ gz_dartsim_vendor:
 gz_ogre_next_vendor:
   add_host: ["ogre-next"]
   add_run: ["ogre-next"]
+  # as in jazzy: the unpinned-at-run shaderc clashes with the one ffmpeg/libplacebo need
+  remove_host: ["shaderc"]
+  remove_run: ["shaderc"]
 rosx_introspection:
   add_host: ["rapidjson"]
 gz_ros2_control:
-  add_host: ["${{ 'libgl-devel' if linux }}", "${{ 'libopengl-devel' if linux }}", "ros-kilted-gz-sensors-vendor"]
+  add_host: ["${{ 'libgl-devel' if linux }}", "${{ 'libopengl-devel' if linux }}", "ros-kilted-gz-sensors-vendor", "libabseil", "libprotobuf"]
 gz_ros2_control_demos:
-  add_host: ["${{ 'libgl-devel' if linux }}", "${{ 'libopengl-devel' if linux }}"]
+  add_host: ["${{ 'libgl-devel' if linux }}", "${{ 'libopengl-devel' if linux }}", "libabseil", "libprotobuf"]
 octomap_ros:
   add_host: ["octomap"]
 octomap_rviz_plugins:
@@ -319,3 +332,12 @@ swri_console:
   add_build: ["${{ 'qt-main' if (build_platform != target_platform) }}"]
   add_host: ["libboost-devel", "qt-main", "${{ 'libgl-devel' if linux }}", "${{ 'libopengl-devel' if linux }}"]
   add_run: ["libboost", "qt-main"]
+ros_gz_bridge:
+  # Links libprotobuf and libabseil directly (through gz-msgs' generated headers).
+  add_host: ["libabseil", "libprotobuf"]
+ros_gz_image:
+  # Links libprotobuf and libabseil directly (through gz-msgs' generated headers).
+  add_host: ["libabseil", "libprotobuf"]
+rmf_visualization_schedule:
+  # standalone Asio for websocketpp (Boost.Asio 1.90 removed the APIs it uses), see the patch
+  add_host: ["asio"]
