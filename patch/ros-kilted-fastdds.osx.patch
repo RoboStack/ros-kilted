@@ -1,5 +1,18 @@
+diff --git a/src/cpp/fastdds/xtypes/type_representation/TypeObjectRegistry.cpp b/src/cpp/fastdds/xtypes/type_representation/TypeObjectRegistry.cpp
+index 918378e..e732a55 100644
+--- a/src/cpp/fastdds/xtypes/type_representation/TypeObjectRegistry.cpp
++++ b/src/cpp/fastdds/xtypes/type_representation/TypeObjectRegistry.cpp
+@@ -2624,7 +2624,7 @@ ReturnCode_t TypeObjectRegistry::set_annotation_parameter_value(
+                 TypeValueConverter::sto(value) : 0));
+             break;
+         case TK_CHAR8:
+-            param_value = TypeObjectUtils::build_annotation_parameter_value(!value.empty() ? value : 0);
++            param_value = TypeObjectUtils::build_annotation_parameter_value(!value.empty() ? value[0] : '\0');
+             break;
+         case TK_ENUM:
+         {
 diff --git a/src/cpp/utils/Host.cpp b/src/cpp/utils/Host.cpp
-index 4e7582b1..55801b85 100644
+index 4e7582b..7e76df5 100644
 --- a/src/cpp/utils/Host.cpp
 +++ b/src/cpp/utils/Host.cpp
 @@ -46,7 +46,12 @@ fastcdr::string_255 Host::compute_machine_id()
