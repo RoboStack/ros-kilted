@@ -98,6 +98,10 @@ libg2o:
   additional_cmake_args: "-DCMAKE_WINDOWS_EXPORT_ALL_SYMBOLS=ON"
 liblz4_vendor:
   additional_cmake_args: "-DAMENT_VENDOR_POLICY=NEVER_VENDOR_IGNORE_SATISFIED_CHECK"
+libnabo:
+  # A doxygen on the build machine (outside the build environment) is otherwise picked up,
+  # and installing the never-generated doc/html fails.
+  additional_cmake_args: "-DLIBNABO_BUILD_DOXYGEN=OFF"
 libpointmatcher:
   # pointmatcher has no dllexport annotations: as a DLL it produces no import library (LNK1181 in consumers),
   # and CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS overflows MSVC's 65535-export limit (LNK1189). Build it static on Windows.
@@ -110,7 +114,8 @@ librealsense2:
   generate_dummy_package_with_run_deps:
     dep_name: librealsense
     max_pin: 'x.x'
-    # kilted released 2.59.1, but conda-forge's librealsense is still at 2.58.3
+    # kilted released 2.59.2, but every conda-forge librealsense 2.59 build needs
+    # pybind11-abi 12, which cannot be installed next to Gazebo Ionic (pybind11-abi 11)
     override_version: '2.58.3'
 lttngpy:
   # conda-forge has no liblttng-ctl (lttng-tools)
@@ -119,6 +124,11 @@ magic_enum:
   generate_dummy_package_with_run_deps:
     dep_name: magic_enum
     max_pin: 'x.x'
+mcap_vendor:
+  # GCC 15: the vendored mcap headers use uint16_t etc. without <cstdint> (as in jazzy)
+  additional_cmake_args:
+    if: unix
+    then: '-DCMAKE_CXX_FLAGS="-include cstdint"'
 moveit_ros_visualization:
   additional_cmake_args: "-DCMAKE_WINDOWS_EXPORT_ALL_SYMBOLS=ON"
 mujoco_vendor:

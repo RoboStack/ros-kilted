@@ -1,73 +1,97 @@
-conda_forge_pinning_version: 2026.09.01.16.28.00
+# Pinning of the final kilted build: the same conda-forge pinning version, migrations and
+# overrides as the other distributions (RoboStack/robostack shared/pinning/), except for
+# the entries marked ros-kilted specific. Render with `pixi run vinca-pinning-render`.
+conda_forge_pinning_version: 2026.10.09.13.11.31
 migrations:
+  - elfutils0196
   - giflib6
   - go_macos
+  - gsl28
   - gstreamer128
   - hdf52
   - libboost190
-  - pybind11_abi11
+  - libhwloc2150
+  - proj99
+  - urdfdom6
 pinning_overrides:
   # Build commands provide their channels with `-c`, so omit the inherited
   # conda-forge-pinning channel_sources value from the rendered configuration.
   channel_sources: null
   channel_targets: null
-  # Kilted build 23 was compiled with gcc 14 / clang 19 against glibc 2.17 and macOS 12.0.
+  # glibc floor raised from 2.17 (CentOS 7) to 2.28: conda-forge packages such as
+  # gazebo/openal-soft already require it. macOS deployment target raised to 14.0.
   # c_stdlib_version shares a zip_keys group with the compiler versions, so the whole
   # group has to be overridden; the compiler entries mirror the conda-forge base file
   # and must be refreshed when `vinca-pinning-update` moves to a newer compiler.
   c_stdlib_version:
-    - 2.17                       # [linux and not riscv64]
+    - 2.28                       # [linux and not riscv64]
     - 2.39                       # [linux and riscv64]
-    - 2.17                       # [linux and (x86_64 or aarch64) and os.environ.get("CF_CUDA_ENABLED", "False") == "True"]
-    - 12.0                       # [osx]
+    - 2.28                       # [linux and (x86_64 or aarch64) and os.environ.get("CF_CUDA_ENABLED", "False") == "True"]
+    - 14.0                       # [osx]
   c_compiler_version:
-    - 14                         # [linux]
-    - 19                         # [osx]
+    - 15                         # [linux]
+    - 21                         # [osx]
     - 14                         # [linux and (x86_64 or aarch64) and os.environ.get("CF_CUDA_ENABLED", "False") == "True"]
   cxx_compiler_version:
-    - 14                         # [linux]
-    - 19                         # [osx]
+    - 15                         # [linux]
+    - 21                         # [osx]
     - 14                         # [linux and (x86_64 or aarch64) and os.environ.get("CF_CUDA_ENABLED", "False") == "True"]
   fortran_compiler_version:
-    - 14                         # [unix]
+    - 15                         # [unix]
     - 5                          # [win64]
     - 22                         # [win and arm64]
     - 14                         # [linux and (x86_64 or aarch64) and os.environ.get("CF_CUDA_ENABLED", "False") == "True"]
   cuda_compiler_version:
     - None
     - 12.9                       # [((linux and (x86_64 or aarch64)) or win64) and os.environ.get("CF_CUDA_ENABLED", "False") == "True"]
-  # Workaround for https://github.com/RoboStack/ros-jazzy/pull/40#issuecomment-2782226697
-  cmake:
-    - 3.*
-  # conda-forge's base pinning moved to OpenCV 5; kilted is still built against 4.13.
-  libopencv:
-    - 4.13.0
-  # conda-forge pins libprotobuf only; keep the Python package on the same release.
-  protobuf:
-    - 7.35.1
   libzenohc:
-    - 1.9.0
+    - 1.10.2
   libzenohcxx:
-    - 1.9.0
+    - 1.10.2
   # cartographer was built with lua 5.4.8, otherwise it pulls in 5.5 which leads to conflicts
   lua:
     - 5.4
-  shaderc:
-    - '2026.4'
-  # conda-forge's sip 6.16.x regressed ABI targeting for PyQt5-based bindings
-  # (qt_gui_cpp_sip fails with "ABI v12 is being targeted but the module doesn't
-  # support it"). Pin to the last known-good line.
-  sip:
-    - 6.15
-  # Kept at the exact values build 23 was hashed with (the urdfdom6 migration would
-  # render '6' and no urdfdom_headers pin, changing every urdfdom consumer's build string).
-  urdfdom:
-    - '6.0'
-  urdfdom_headers:
-    - '3.0'
+  # The exact qt6-main conda-forge's pyqt6 is built for (pyqt6 6.12.0 requires
+  # qt6-main 6.12.0.*): '6' or '6.12' would build against a newer qt6-main and
+  # rule pyqt6 out (RoboStack/ros-lyrical#65). Move it when pyqt6 moves.
+  qt6_main:
+    - 6.12.0
+  # ros-kilted specific: stays on Python 3.12 (and with it Qt5/PyQt5, which have no
+  # Python 3.14 builds); the other distributions moved to 3.14 and Qt6.
   python:
     - 3.12.* *_cpython
   is_python_min:
     - false
   python_impl:
     - cpython
+  # --- ros-kilted specific ---
+  # CMake 3 for every package, as in the previous kilted builds: sources that still declare
+  # cmake_minimum_required < 3.5 (e.g. iceoryx_posh's cpptoml, built from source here while
+  # the other distributions use conda-forge's iceoryx) fail to configure with CMake 4.
+  # See https://github.com/RoboStack/ros-jazzy/pull/40#issuecomment-2782226697
+  cmake:
+    - 3.*
+  # conda-forge's newest libsqlite (3.55) and libcurl (8.24) only exist for icu 79 / zstd 1.6,
+  # while this pinning (icu 78, zstd 1.5; e.g. libboost 1.90, elfutils) needs the older
+  # ones: packages built against them cannot be installed next to anything using Boost.
+  # 3.54 / 8.23 still have builds for icu 78 / zstd 1.5.
+  libsqlite:
+    - '3.54'
+  sqlite:
+    - '3.54'
+  libcurl:
+    - '8.23'
+  # conda-forge's octomap 2.0 migration is in progress: dartsim-cpp (Gazebo physics), fcl
+  # and friends are still built for 1.10 (the pin lyrical's newer pinning has).
+  octomap:
+    - '1.10'
+  # ffmpeg 9.1 needs a newer libplacebo/shaderc and openvino/libjxl than libopencv 5.0.0 and
+  # the pinned shaderc go with (as in lyrical): gz_common_vendor and the opencv packages
+  # could not be installed together.
+  ffmpeg:
+    - '9.0'
+  # wxwidgets >= 3.3.2 (and the newest 3.3.1 builds) need gst-plugins-base 1.28 on Linux,
+  # which no qt-main 5.15 accepts; keeps wxWidgets users (mrpt_gui) installable next to the
+  # packages still on Qt5 (plotjuggler, Gazebo). Same as jazzy.
+  wxwidgets:
+    - 3.3.1

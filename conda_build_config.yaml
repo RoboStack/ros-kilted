@@ -6,8 +6,8 @@ c_compiler:
   - vs2022                     # [win]
 # Please remember to update gcc_compiler_version & clang_compiler_version too.
 c_compiler_version:            # [unix]
-  - 14                           # [linux]
-  - 19                           # [osx]
+  - 15                           # [linux]
+  - 21                           # [osx]
   - 14                           # [linux and (x86_64 or aarch64) and os.environ.get("CF_CUDA_ENABLED", "False") == "True"]
 c_stdlib:
   - sysroot                    # [linux]
@@ -18,18 +18,18 @@ m2w64_c_stdlib:                # [win]
 m2w64_c_stdlib_version:        # [win]
   - 12                         # [win]
 c_stdlib_version:              # [unix]
-  - 2.17                         # [linux and not riscv64]
+  - 2.28                         # [linux and not riscv64]
   - 2.39                         # [linux and riscv64]
-  - 2.17                         # [linux and (x86_64 or aarch64) and os.environ.get("CF_CUDA_ENABLED", "False") == "True"]
-  - 12.0                         # [osx]
+  - 2.28                         # [linux and (x86_64 or aarch64) and os.environ.get("CF_CUDA_ENABLED", "False") == "True"]
+  - 14.0                         # [osx]
 cxx_compiler:
   - gxx                        # [linux]
   - clangxx                    # [osx]
   - vs2022                     # [win]
 # Please remember to update gxx_compiler_version & clangxx_compiler_version too.
 cxx_compiler_version:          # [unix]
-  - 14                           # [linux]
-  - 19                           # [osx]
+  - 15                           # [linux]
+  - 21                           # [osx]
   - 14                           # [linux and (x86_64 or aarch64) and os.environ.get("CF_CUDA_ENABLED", "False") == "True"]
 llvm_openmp:                   # [osx]
   - 21                         # [osx]
@@ -37,7 +37,7 @@ fortran_compiler:              # [unix or win]
   - gfortran                   # [unix]
   - flang                      # [win]
 fortran_compiler_version:      # [unix or win]
-  - 14                           # [unix]
+  - 15                           # [unix]
   - 5                            # [win64]
   - 22                           # [win and arm64]
   - 14                           # [linux and (x86_64 or aarch64) and os.environ.get("CF_CUDA_ENABLED", "False") == "True"]
@@ -81,7 +81,6 @@ cuda_compiler:
 cuda_compiler_version:
   - None
   - 12.9                         # [((linux and (x86_64 or aarch64)) or win64) and os.environ.get("CF_CUDA_ENABLED", "False") == "True"]
-  # Workaround for https://github.com/RoboStack/ros-jazzy/pull/40#issuecomment-2782226697
 cuda_compiler_version_min:
   - None                       # [not ((linux and (x86_64 or aarch64)) or win64)]
   - 12.9                       # [((linux and (x86_64 or aarch64)) or win64)]
@@ -169,6 +168,9 @@ docker_image:                                       # [os.environ.get("BUILD_PLA
   - quay.io/condaforge/linux-anvil-aarch64:alma10   # [os.environ.get("BUILD_PLATFORM") == "linux-aarch64" and os.environ.get("DEFAULT_LINUX_VERSION", "alma10") == "alma10"]
   - quay.io/condaforge/linux-anvil-ppc64le:alma10   # [os.environ.get("BUILD_PLATFORM") == "linux-ppc64le" and os.environ.get("DEFAULT_LINUX_VERSION", "alma10") == "alma10"]
 
+  # builds on RockyLinux 10
+  - quay.io/condaforge/linux-anvil-riscv64:rocky10   # [os.environ.get("BUILD_PLATFORM") == "linux-riscv64"]
+
 zip_keys:
                                 # [unix]
   -   - c_compiler_version      # [unix]
@@ -183,12 +185,8 @@ zip_keys:
       - libarrow_all
   -   - root_base
       - root_cxx_standard
-
-# armv7l specifics because conda-build sets many things to centos 6
-# this can probably be removed when conda-build gets updated defaults
-# for aarch64
-cdt_arch: armv7l                          # [armv7l]
-BUILD: armv7-conda_cos7-linux-gnueabihf   # [armv7l]
+  -   - clhep
+      - geant4
 
 pin_run_as_build:
   libblst:
@@ -231,27 +229,27 @@ assimp:
 attr:
   - 2.5
 aws_c_auth:
-  - 0.10.4
+  - '1.0'
 aws_c_cal:
-  - 0.9.15
+  - '1.0'
 aws_c_common:
-  - 0.14.3
+  - '1.0'
 aws_c_compression:
-  - 0.3.2
+  - '1.0'
 aws_c_event_stream:
-  - 0.7.1
+  - '1.0'
 aws_c_http:
-  - 0.11.0
+  - '1.0'
 aws_c_io:
-  - 0.27.5
+  - '1.0'
 aws_c_mqtt:
-  - 0.16.0
+  - '1.0'
 aws_c_s3:
-  - 0.13.1
+  - '1.1'
 aws_c_sdkutils:
-  - 0.2.7
+  - '1.0'
 aws_checksums:
-  - 0.2.10
+  - '1.0'
 aws_crt_cpp:
   - 0.42.3
 aws_sdk_cpp:
@@ -325,12 +323,14 @@ cutensor:
   - 2
 curl:
   - 8
+dagmc:
+  - '3.2'
 dartsim_cpp:
   - '6.19'
-dav1d:
-  - 1.2.1
-dav1d_devel:
-  - 1.2.1
+# Since v1.3.0, the dav1d feedstock has used a sonamed runtime library package to prevent
+# ABI breaks while allowing packags built against multiple versions of dav1d to co-exist.
+# dav1d:
+#   - '1.5.4'
 davix:
   - '0.8'
 dbus:
@@ -339,12 +339,16 @@ dcap:
   - 2.47
 delphes:
   - 3.5.1
+double_down:
+  - '1.1'
 eclib:
   - '20250627'
 eigen_abi_devel:
   - 5.0.1
+editline:
+  - '2'
 elfutils:
-  - '0.194'
+  - '0.196'
 emela:
   - '1.0'
 exiv2:
@@ -360,7 +364,10 @@ fastjet_cxx:
 feynhiggs:
   - '2.19'
 ffmpeg:
-  - '9'
+  - '9.0'
+  # wxwidgets >= 3.3.2 (and the newest 3.3.1 builds) need gst-plugins-base 1.28 on Linux,
+  # which no qt-main 5.15 accepts; keeps wxWidgets users (mrpt_gui) installable next to the
+  # packages still on Qt5 (plotjuggler, Gazebo). Same as jazzy.
 fftw:
   - 3
 flann:
@@ -386,7 +393,7 @@ gnuradio_core:
 gnutls:
   - '3.8'
 gsl:
-  - 2.7
+  - '2.8'
 gsoap:
   - 2.8.123
 gstreamer:
@@ -400,7 +407,9 @@ libgdal:
 libgdal_core:
   - '3.13'
 geant4:
-  - 11.4.2
+  - 10.7.4
+  - 11.3.2
+  - 11.4.3
 geos:
   - 3.14.1
 geotiff:
@@ -454,13 +463,13 @@ hdf5:
   - '2'
   - 1.14.6
 hdrhistogram_c:
-  - 0.11.9
+  - 0.11.10
 icu:
   - '78'
 idyntree:
   - '15'
 imath:
-  - 3.2.2
+  - 3.2.3
 impi_devel:
   - 2021.16.0
 ipopt:
@@ -546,8 +555,9 @@ libcholmod:
 libcolamd:
   - '3'
 libcurl:
-  - 8
-# match with cudnn
+  - '8.23'
+  # conda-forge's octomap 2.0 migration is in progress: dartsim-cpp (Gazebo physics), fcl
+  # and friends are still built for 1.10 (the pin lyrical's newer pinning has).
 libcudnn_dev:
   - '9'
 libcrc32c:
@@ -564,6 +574,8 @@ libduckdb_devel:
   - '1'
 libeantic:
   - '2'
+libedit:
+  - '3.1'
 libevent:
   - 2.1.12
 libexactreal:
@@ -635,7 +647,7 @@ libheif:
 libhugetlbfs:
   - 2
 libhwloc:
-  - 2.13.0
+  - 2.15.0
 libhwy:
   - '1.4'
 libiconv:
@@ -680,21 +692,22 @@ libode:
   - 0.16.6
 libogg:
   - 1.3
+libonnx:
+  - 1.23.2
 libopencolorio:
   - '2.5'
 libopenimageio:
-  - '3.1'
+  - '3.2'
 libopencv:
-  - 4.13.0
-  # conda-forge pins libprotobuf only; keep the Python package on the same release.
+  - 5.0.0
 libopentelemetry_cpp:
   - '1.27'
 libosqp:
   - 1.0.0
 libopenvino:
-  - 2026.3.1
+  - 2026.4.0
 libopenvino_dev:
-  - 2026.3.1
+  - 2026.4.0
 libparu:
   - '1'
 libpcap:
@@ -751,6 +764,8 @@ libsuitesparseconfig:
   - '7'
 libsuperiso:
   - '5.0'
+libsrtp2:
+  - 2.8.1
 libssh:
   - '0.12'
 libssh2:
@@ -758,7 +773,7 @@ libssh2:
 libsvm:
   - '337'
 libsqlite:
-  - 3
+  - '3.54'
 libsystemd:
   - '257'
 libtensorflow:
@@ -775,6 +790,8 @@ libtorch:
   - '2.12'
 libudev:
   - '257'
+libultrahdr:
+  - 2.0.2
 libumfpack:
   - '6'
 libunwind:
@@ -789,6 +806,8 @@ libvips:
   - 8
 libvpl:
   - '2.16'
+libvpx:
+  - '1.17'
 libwebp:
   - 1
 libwebp_base:
@@ -801,6 +820,10 @@ libxml2:
   - '2.15'
 libxml2_devel:
   - '2.15'
+libxmlpp_4_0:
+  - '4.0'
+libxmlpp_5_0:
+  - '5.4'
 libxrootd_devel:
   - '6'
 libxsmm:
@@ -819,6 +842,8 @@ log4cxx:
   - 1.8.0
 lol_html:
   - 3.0.1
+looptools:
+  - '2.16'
 ls_hpack:
   - 2.3.5
 lwtnn:
@@ -839,6 +864,8 @@ mkl:
 mkl_devel:
   - '2026'  # [not osx]
   - '2023'  # [osx]
+moab:
+  - '5.6'
 mpg123:
   - '1.33'
 mpich:
@@ -890,19 +917,19 @@ numpy:
 obake_devel:
   - '0.9'
 occt:
-  - 8.0.0
+  - 8.0.1
 oneloop:
   - '3.7'
 openblas:
   - 0.3.*
 openexr:
-  - '3.4'
+  - '3.5'
 openh264:
   - 2.6.0
 openjpeg:
   - '2'
 openjph:
-  - '0.31'
+  - '0.32'
 openmpi:
   - '5'
 openslide:
@@ -964,7 +991,7 @@ postgresql:
 postgresql_plpython:
   - '18'
 proj:
-  - '9.8'
+  - '9.9'
 pulseaudio:
   - '17.0'
 pulseaudio_client:
@@ -972,7 +999,7 @@ pulseaudio_client:
 pulseaudio_daemon:
   - '17.0'
 pybind11_abi:
-  - '11'
+  - 11
 pythia8:
   - '8.312'
 python:
@@ -981,6 +1008,11 @@ python:
   - 3.12.* *_cpython
 python_impl:
   - cpython
+  # --- ros-kilted specific ---
+  # CMake 3 for every package, as in the previous kilted builds: sources that still declare
+  # cmake_minimum_required < 3.5 (e.g. iceoryx_posh's cpptoml, built from source here while
+  # the other distributions use conda-forge's iceoryx) fail to configure with CMake 4.
+  # See https://github.com/RoboStack/ros-jazzy/pull/40#issuecomment-2782226697
 python_min:
   # minimum supported python version per CFEP-25
   # bump to next minor version when we drop python versions
@@ -1012,13 +1044,15 @@ qt:
 qt_main:
   - 5.15
 qt6_main:
-  - '6'
+  - 6.12.0
+  # ros-kilted specific: stays on Python 3.12 (and with it Qt5/PyQt5, which have no
+  # Python 3.14 builds); the other distributions moved to 3.14 and Qt6.
 qtkeychain:
   - '0.17'
 rav1e:
   - '0.8'
 rdma_core:
-  - '63'
+  - '65'
 re2:
   - 2025.11.05
 readline:
@@ -1067,10 +1101,7 @@ sdl2_net:
 sdl2_ttf:
   - '2'
 shaderc:
-  - '2026.4'
-  # conda-forge's sip 6.16.x regressed ABI targeting for PyQt5-based bindings
-  # (qt_gui_cpp_sip fails with "ABI v12 is being targeted but the module doesn't
-  # support it"). Pin to the last known-good line.
+  - '2026.3'
 sherpa:
   - '3.0'
 singular:
@@ -1090,7 +1121,7 @@ spdlog:
 spirv_tools:
   - '2026'
 sqlite:
-  - 3
+  - '3.54'
 srm_ifce:
   - 1.24.6
 starlink_ast:
@@ -1111,6 +1142,8 @@ tbb_devel:
   - '2023'
 tensorflow:
   - '2.16'
+thepeg:
+  - '2.2'
 thrift_cpp:
   - 0.22.0
 tinyxml2:
@@ -1124,9 +1157,11 @@ ucc:
 ucx:
   - '1.22'
 uhd:
-  - 4.10.0
+  - 4.11.0
+unibilium:
+  - 2.1.4
 urdfdom:
-  - '6.0'
+  - '6'
 vc:                    # [win]
   - 14                 # [win]
 vgm:
@@ -1140,13 +1175,13 @@ vmc:
 volk:
   - '3.3'
 vtk:
-  - 9.6.2
+  - 9.7.0
 vtk_base:
-  - 9.6.2
+  - 9.7.0
 wcslib:
   - '8'
 wxwidgets:
-  - 3.3.3
+  - 3.3.1
 x264:
   - 1!164.*
 x265:
@@ -1171,21 +1206,24 @@ zlib_ng:
   - '2.3'
 zstd:
   - '1.5'
-cmake:
-  - 3.*
-  # conda-forge's base pinning moved to OpenCV 5; kilted is still built against 4.13.
-protobuf:
-  - 7.35.1
 libzenohc:
-  - 1.9.0
+  - 1.10.2
 libzenohcxx:
-  - 1.9.0
+  - 1.10.2
   # cartographer was built with lua 5.4.8, otherwise it pulls in 5.5 which leads to conflicts
 lua:
   - 5.4
-sip:
-  - 6.15
-  # Kept at the exact values build 23 was hashed with (the urdfdom6 migration would
-  # render '6' and no urdfdom_headers pin, changing every urdfdom consumer's build string).
-urdfdom_headers:
-  - '3.0'
+  # The exact qt6-main conda-forge's pyqt6 is built for (pyqt6 6.12.0 requires
+  # qt6-main 6.12.0.*): '6' or '6.12' would build against a newer qt6-main and
+  # rule pyqt6 out (RoboStack/ros-lyrical#65). Move it when pyqt6 moves.
+cmake:
+  - 3.*
+  # conda-forge's newest libsqlite (3.55) and libcurl (8.24) only exist for icu 79 / zstd 1.6,
+  # while this pinning (icu 78, zstd 1.5; e.g. libboost 1.90, elfutils) needs the older
+  # ones: packages built against them cannot be installed next to anything using Boost.
+  # 3.54 / 8.23 still have builds for icu 78 / zstd 1.5.
+octomap:
+  - '1.10'
+  # ffmpeg 9.1 needs a newer libplacebo/shaderc and openvino/libjxl than libopencv 5.0.0 and
+  # the pinned shaderc go with (as in lyrical): gz_common_vendor and the opencv packages
+  # could not be installed together.
