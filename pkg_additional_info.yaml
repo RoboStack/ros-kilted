@@ -267,3 +267,11 @@ visp:
     override_version: '3.7.0'
 zenoh_cpp_vendor:
   additional_cmake_args: "-DAMENT_VENDOR_POLICY=NEVER_VENDOR_IGNORE_SATISFIED_CHECK -DUSE_SYSTEM_ZENOH=ON"
+# Build number overrides on top of the build_number of vinca.yaml (24)
+distro_mutex:
+  # ros2-distro-mutex 0.19.0 kilted_25: adds the fast_float constraint, see mutex_package in vinca.yaml
+  build_number: 25
+rmf_traffic_ros2:
+  # build 24 was built against proj 9.9.1 (libsqlite 3.55 / icu 79) on linux-64 and
+  # linux-aarch64 and conflicts with the mutex; rebuild against the proj 9.9.0 pin
+  build_number: 25

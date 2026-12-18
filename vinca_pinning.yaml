@@ -81,6 +81,12 @@ pinning_overrides:
     - '3.54'
   libcurl:
     - '8.23'
+  # Same story for proj: 9.9.1 (2026-12-15) is only built against libsqlite 3.55. A package
+  # with proj in host built against it gets `proj >=9.9.1` and can no longer be installed
+  # next to anything using Boost/icu 78 (rmf_traffic_ros2 -> rmf_task_ros2). 9.9.0 has
+  # libsqlite 3.54 builds; overrides the '9.9' of the proj99 migration.
+  proj:
+    - 9.9.0
   # conda-forge's octomap 2.0 migration is in progress: dartsim-cpp (Gazebo physics), fcl
   # and friends are still built for 1.10 (the pin lyrical's newer pinning has).
   octomap:
