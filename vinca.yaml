@@ -7,13 +7,19 @@ conda_index:
   - robostack.yaml
   - packages-ignore.yaml
 
-# Reminder for next full rebuild, the next build number should be 25
+# Reminder for next full rebuild, the next build number should be 26
+# (25 is taken by the build_number overrides in pkg_additional_info.yaml and by the mutex)
 build_number: 24
 
 mutex_package:
   name: "ros2-distro-mutex"
   version: "0.19.0"
   upper_bound: "x.x"
+  # Rebuild of 0.19.0 (kilted_24 -> kilted_25) to add the fast_float constraint. The version
+  # stays 0.19.0: every package of this build depends on `ros2-distro-mutex 0.19.* kilted_*`,
+  # so a new build is picked up by all of them while a new version would need a full rebuild.
+  # pkg_additional_info.yaml has the matching distro_mutex entry so skip_existing lets it through.
+  build_number: 25
   # The other distributions (RoboStack/robostack) dropped the mutex run_constraints. This
   # final kilted build keeps a few: conda-forge is in the middle of the icu 79 / zstd 1.6 /
   # libabseil 20260817 / pybind11-abi 12 migrations, so two generations of builds coexist
@@ -31,6 +37,11 @@ mutex_package:
     - zstd 1.5.*
     - pybind11-abi ==11
     - octomap 1.10.*
+    # vtk-base 9.7.0 has an unpinned fast_float run dependency, but its CMake config does
+    # find_package(FastFloat 8.0.0) (same-major): with fast_float 9.0.0 (2026-12-14) the
+    # FastFloat::fast_float target is missing and find_package(VTK)/find_package(PCL) fail
+    # at generate time (rtabmap, and anyone building against the pcl/vtk packages).
+    - fast_float 8.*
 
 packages_skip_by_deps:
 
