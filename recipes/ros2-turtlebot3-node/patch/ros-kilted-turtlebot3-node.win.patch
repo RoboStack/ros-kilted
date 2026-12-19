@@ -1,0 +1,32 @@
+diff --git a/include/turtlebot3_node/odometry.hpp b/include/turtlebot3_node/odometry.hpp
+index b3b54cc8..a4c79344 100644
+--- a/include/turtlebot3_node/odometry.hpp
++++ b/include/turtlebot3_node/odometry.hpp
+@@ -17,9 +17,9 @@
+ #ifndef TURTLEBOT3_NODE__ODOMETRY_HPP_
+ #define TURTLEBOT3_NODE__ODOMETRY_HPP_
+ 
+-#include <message_filters/subscriber.h>
+-#include <message_filters/sync_policies/approximate_time.h>
+-#include <message_filters/synchronizer.h>
++#include <message_filters/subscriber.hpp>
++#include <message_filters/sync_policies/approximate_time.hpp>
++#include <message_filters/synchronizer.hpp>
+ #include <tf2_ros/transform_broadcaster.h>
+ #include <tf2/LinearMath/Quaternion.h>
+ 
+diff --git a/src/odometry.cpp b/src/odometry.cpp
+index 2bcc8157..b4fd9934 100644
+--- a/src/odometry.cpp
++++ b/src/odometry.cpp
+@@ -14,6 +14,10 @@
+ //
+ // Author: Darby Lim
+ 
++#ifndef _USE_MATH_DEFINES
++#define _USE_MATH_DEFINES
++#endif
++
+ #include "turtlebot3_node/odometry.hpp"
+ 
+ #include <cmath>
