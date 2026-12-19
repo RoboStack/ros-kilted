@@ -1,0 +1,48 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index b15b6de..9888164 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -97,6 +97,18 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR STREQUAL "aarc
+ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64")
+   set(FOXGLOVE_SDK_PLATFORM "x86_64-unknown-linux-gnu")
+   set(FOXGLOVE_SDK_SHA "71bf8ded6907f2abb528b7844d9d441d82b93e0679c88724fc1144e6567be2d9")
++elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND CMAKE_SYSTEM_PROCESSOR STREQUAL "arm64")
++  set(FOXGLOVE_SDK_PLATFORM "aarch64-apple-darwin")
++  set(FOXGLOVE_SDK_SHA "74454dcedac00fab8f1dd5308f88b101f87d15bf67e99e53def8d5dd11d05a81")
++elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64")
++  set(FOXGLOVE_SDK_PLATFORM "x86_64-apple-darwin")
++  set(FOXGLOVE_SDK_SHA "b3a521bdc2d2959dc1975b6f16b21472160544abb482a92a7597153c86e2a144")
++elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows" AND CMAKE_SYSTEM_PROCESSOR STREQUAL "ARM64")
++  set(FOXGLOVE_SDK_PLATFORM "aarch64-pc-windows-msvc")
++  set(FOXGLOVE_SDK_SHA "6d15cb73fac99dd3c6383ad7b926d040ada404fe7f9917828a3e9fdf96755915")
++elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows" AND CMAKE_SYSTEM_PROCESSOR STREQUAL "AMD64")
++  set(FOXGLOVE_SDK_PLATFORM "x86_64-pc-windows-msvc")
++  set(FOXGLOVE_SDK_SHA "1610c91833e7c9ee4cadf5d142df18ed458ac3053f0671fc758e7691c742e35b")
+ else()
+   message(FATAL_ERROR "Unsupported platform/architecture combination: ${CMAKE_SYSTEM_PROCESSOR}-${CMAKE_SYSTEM_NAME}")
+ endif()
+@@ -201,6 +213,12 @@ target_link_libraries(foxglove_bridge_component
+   rosx_introspection::rosx_introspection
+ )
+ 
++if(APPLE)
++  find_library(COREFOUNDATION_FRAMEWORK CoreFoundation REQUIRED)
++  find_library(SECURITY_FRAMEWORK Security REQUIRED)
++  target_link_libraries(foxglove_bridge_component ${COREFOUNDATION_FRAMEWORK} ${SECURITY_FRAMEWORK})
++endif()
++
+ rclcpp_components_register_nodes(foxglove_bridge_component "foxglove_bridge::FoxgloveBridge")
+ enable_strict_compiler_warnings(foxglove_bridge_component)
+ set_target_properties(foxglove_bridge_component PROPERTIES
+diff --git a/src/message_definition_cache.cpp b/src/message_definition_cache.cpp
+index cf2864e..9124c80 100644
+--- a/src/message_definition_cache.cpp
++++ b/src/message_definition_cache.cpp
+@@ -3,6 +3,7 @@
+ #include <filesystem>
+ #include <fstream>
+ #include <functional>
++#include <map>
+ #include <optional>
+ #include <regex>
+ #include <set>
